@@ -1,0 +1,63 @@
+
+<p align="center">
+  <img src="https://github.com/Jeesemmy/Aura/blob/master/512k.png?raw=true" width="120" />
+</p>
+
+
+<p align="center">
+  <strong></strong>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Language-Kotlin-7f52ff?style=flat-square&logo=kotlin&logoColor=white" />
+  <img src="https://img.shields.io/badge/Platform-Android-3ddc84?style=flat-square&logo=android&logoColor=white" />
+  <img src="https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white" />
+  <img src="https://img.shields.io/badge/Design-Material%203-757575?style=flat-square&logo=materialdesign&logoColor=white" />
+  <img src="https://img.shields.io/badge/Status-v16.0%20Stable-00f2fe?style=flat-square&logo=github&logoColor=white" />
+</p>
+
+---
+
+ ### 🧸 简介
+
+## 照片具有特殊意义？
+
+## 照片太多？找不到某张图片？
+
+## 别急，你只需要添加到列表中，下次使用直接打开应用即可查看.
+
+
+### 📱界面预览
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/6246b9a1-98bf-4dcc-93b8-b1723b379ac8" width="31%" />
+  <img src="https://github.com/user-attachments/assets/fcb27507-8298-455d-bf3a-5311e88f3e44" width="31%" />
+  <img src="https://github.com/user-attachments/assets/c7cd30db-a44f-4460-af68-19ab9a4459b5" width="31%" />
+</p>
+
+###  ✨ Google Intelligence
+来自Gemini强势动力.
+
+
+###  🔮 Google Antigravity
+来自Agent强势动力.
+
+
+### 💎 底层架构
+最新的 **Jetpack Compose** 引擎驱动.
+
+---
+
+### 📥 如何获取
+请移至发布的 Release 版本.
+
+### 💡 建议
+如有更好的想法可提交至📩hour0707@outlook.com.
+
+
+### 🍬 系统适配
+支持Android12+版本机型.  
+
+
+### 🌟 点亮
+如果你觉得很好用，可以点亮 **Star** 🌟

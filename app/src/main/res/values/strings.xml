@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Aura</string>
+    <string name="widget_name_2x2">Aura 2×2</string>
+    <string name="widget_name_4x2">Aura 4×2</string>
+</resources>

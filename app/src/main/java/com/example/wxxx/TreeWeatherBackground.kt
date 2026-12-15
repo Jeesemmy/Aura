@@ -83,11 +83,11 @@ enum class TreeWeatherMode {
 
         fun getSavedMode(context: Context): TreeWeatherMode {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            val name = prefs.getString(KEY_WEATHER_MODE, SUNNY.name)
+            val name = prefs.getString(KEY_WEATHER_MODE, SNOWY.name)
             return try {
-                valueOf(name ?: SUNNY.name)
+                valueOf(name ?: SNOWY.name)
             } catch (e: Exception) {
-                SUNNY
+                SNOWY
             }
         }
 
@@ -102,7 +102,7 @@ enum class TreeWeatherMode {
  * 🌟 天气模式响应式状态管理器（Compose 响应式驱动，单例实时通知）
  */
 object TreeWeatherState {
-    var currentMode by mutableStateOf(TreeWeatherMode.SUNNY)
+    var currentMode by mutableStateOf(TreeWeatherMode.SNOWY)
         private set
 
     private var initialized = false

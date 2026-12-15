@@ -748,37 +748,28 @@ fun AuraSettingsScreen(
         }
     }
 
-    // 🌟 子页面统一出栈收口：手势代际令牌 + 防连点/回弹锁，且当退场推进至 0.35f 附近时同步唤醒底栏
+    // 🌟 子页面统一出栈收口：手势代际令牌 + 防连点/回弹锁，严格等待 100% 退场出栈后再恢复底栏与主设置页活跃态
     val commitPopSubScreen: (String?) -> Unit = { expectedScreenId ->
         val stackMatch = expectedScreenId == null || subScreenBackStack.lastOrNull() == expectedScreenId
         if (!isPopping && !isCanceling && subScreenBackStack.isNotEmpty() && stackMatch) {
             val popGen = ++gestureGeneration
             isPopping = true
             isExitTransition = true
-            val returningToHome = subScreenBackStack.size <= 1
             profileScope.launch(start = CoroutineStart.UNDISPATCHED) {
-                val bottomBarSyncJob = if (returningToHome) {
-                    launch(start = CoroutineStart.UNDISPATCHED) {
-                        snapshotFlow { transitionProgress.value }
-                            .first { it <= 0.35f }
-                        if (gestureGeneration == popGen && subScreenBackStack.size <= 1) {
-                            onSubScreenChange(false)
-                        }
-                    }
-                } else null
                 try {
                     transitionProgress.animateTo(
                         targetValue = 0f,
                         animationSpec = AuraAxisCommitSpringSpec
                     )
-                    if (subScreenBackStack.isNotEmpty()) {
+                    if (gestureGeneration == popGen && subScreenBackStack.isNotEmpty()) {
                         subScreenBackStack.removeAt(subScreenBackStack.lastIndex)
                     }
                     val hasRemaining = subScreenBackStack.isNotEmpty()
                     onSubScreenChange(hasRemaining)
-                    transitionProgress.snapTo(if (hasRemaining) 1f else 0f)
+                    if (gestureGeneration == popGen) {
+                        transitionProgress.snapTo(if (hasRemaining) 1f else 0f)
+                    }
                 } finally {
-                    bottomBarSyncJob?.cancel()
                     if (gestureGeneration == popGen) {
                         isExitTransition = false
                         isSwiping = false

@@ -44,6 +44,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -604,6 +606,8 @@ fun MainScreen(
     val memorialUnderlayFraction = remember { mutableFloatStateOf(0f) }
     var timelineUnderlayFraction by remember { mutableFloatStateOf(0f) }
     var showAnnouncementDialog by rememberSaveable { mutableStateOf(false) }
+    var hasDismissedAnnouncementInSession by rememberSaveable { mutableStateOf(false) }
+    var hasCheckedAnnouncement by rememberSaveable { mutableStateOf(false) }
     var previewUri by rememberSaveable { mutableStateOf<Uri?>(null) }// 用于大图预览，如果非空就弹起全屏大图
     var titleVisible by remember { mutableStateOf(false) }
 
@@ -781,7 +785,7 @@ fun MainScreen(
     // 🌟 软键盘弹出自动平滑避让隐藏，键盘收起自动回弹恢复 (通过 WindowInsets.ime 判定键盘高度)
     val density = LocalDensity.current
     val isImeVisible = WindowInsets.ime.getBottom(density) > 0
-    val showBottomBar = (currentRoute in topLevelRoutes) && !isImeVisible && !showAnnouncementDialog && !showSortDialog && !isLocked
+    val showBottomBar = (currentRoute in topLevelRoutes) && !isImeVisible && hasCheckedAnnouncement && !showAnnouncementDialog && !showSortDialog && !isLocked
     // 🌟 开屏阶段四错峰揭幕：底栏主胶囊在 0.35f 率先滑入，主页 `+` 胶囊在 0.50f 滞后 15% 衔接升起
     val isNavSplashRevealed = !showSplashOverlay || splashRevealProgress > 0.35f
     val isPlusSplashRevealed = !showSplashOverlay || splashRevealProgress > 0.50f
@@ -858,18 +862,18 @@ fun MainScreen(
     }
 
     // 🌟 每次冷启动强制弹出公告 + 同会话防重建/锁屏恢复保护：
-    // - 每次冷启动在开屏推进至消融尾声（>= 0.70f）且未被应用锁遮挡时必定弹出公告；
+    // - 每次冷启动严格等待开屏遮罩完全退场卸载（!showSplashOverlay）且未被应用锁遮挡后，
+    //   轻量延迟 80ms 待主页首帧与缩放位移落稳再触发公告，彻底避免开屏残影与公告卡片同屏重叠；
     // - 使用 rememberSaveable 记录当前会话是否已手动关闭，关闭后同会话内不再重复弹出，解锁后无缝挂载 AuraEmptySignatureCanvas。
-    var hasDismissedAnnouncementInSession by rememberSaveable { mutableStateOf(false) }
-    var hasCheckedAnnouncement by rememberSaveable { mutableStateOf(false) }
-    val isSplashTailReached = !showSplashOverlay || splashRevealProgress >= 0.70f
+    val isSplashFullyDismissed = !showSplashOverlay
     LaunchedEffect(
         isLocked,
-        isSplashTailReached,
+        isSplashFullyDismissed,
         hasDismissedAnnouncementInSession,
         hasCheckedAnnouncement
     ) {
-        if (!isLocked && isSplashTailReached && !hasCheckedAnnouncement) {
+        if (!isLocked && isSplashFullyDismissed && !hasCheckedAnnouncement) {
+            delay(80L)
             hasCheckedAnnouncement = true
             if (!hasDismissedAnnouncementInSession) {
                 showAnnouncementDialog = true
@@ -1574,16 +1578,8 @@ fun MainScreen(
                 AnimatedVisibility(
                     visible = showAnnouncementDialog,
                     modifier = Modifier.zIndex(50f),
-                    enter = fadeIn(animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing)) +
-                        scaleIn(
-                            initialScale = 0.94f,
-                            animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing)
-                        ),
-                    exit = fadeOut(animationSpec = tween(durationMillis = 180, easing = FastOutLinearInEasing)) +
-                        scaleOut(
-                            targetScale = 0.96f,
-                            animationSpec = tween(durationMillis = 180, easing = FastOutLinearInEasing)
-                        )
+                    enter = EnterTransition.None,
+                    exit = ExitTransition.None
                 ) {
                     val (holidaySkin, announcementSubLabel) = remember {
                         val cal = java.util.Calendar.getInstance()
@@ -1637,80 +1633,88 @@ fun MainScreen(
                     ) ?: remember { mutableFloatStateOf(0f) }
 
                     Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(Color.Black.copy(alpha = 0.45f))
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null,
-                                onClick = dismissAnnouncement
-                            ),
+                        modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (holidaySkin != AnnouncementHolidaySkin.DEFAULT) {
-                            Spacer(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .drawWithCache {
-                                        val w = size.width
-                                        val h = size.height
-                                        val snowColor = Color(0xFFF8FAFC)
-                                        val flakeCount = 11
-                                        val sparkColors = listOf(
-                                            Color(0xFFFFE066),
-                                            Color(0xFFFFBF24),
-                                            Color(0xFFFB923C)
-                                        )
-                                        val sparkCount = 13
-                                        onDrawBehind {
-                                            if (w > 0f && h > 0f) {
-                                                if (holidaySkin == AnnouncementHolidaySkin.CHRISTMAS) {
-                                                    for (i in 0 until flakeCount) {
-                                                        val speed = 0.85f + (i % 4) * 0.18f
-                                                        val t = (snowPhase * speed + i * 0.091f) % 1f
-                                                        val baseX = w * (0.06f + (i * 0.088f) % 0.88f)
-                                                        val sway = sin((t * 2f * PI + i * 1.1).toDouble()).toFloat() * (10.dp.toPx() + (i % 3) * 4.dp.toPx())
-                                                        val x = (baseX + sway).coerceIn(0f, w)
-                                                        val y = -0.05f * h + t * 1.10f * h
-                                                        val r = (1.6f + (i % 4) * 0.55f).dp.toPx()
-                                                        val fadeEdge = sin(t * PI).toFloat().coerceIn(0f, 1f)
-                                                        val baseAlpha = 0.25f + (i % 5) * 0.075f
-                                                        val a = (baseAlpha * (0.45f + 0.55f * fadeEdge)).coerceIn(0.25f, 0.55f)
-                                                        drawCircle(
-                                                            color = snowColor.copy(alpha = a),
-                                                            radius = r,
-                                                            center = Offset(x, y)
-                                                        )
-                                                    }
-                                                } else if (holidaySkin == AnnouncementHolidaySkin.NEW_YEAR_EVE) {
-                                                    for (i in 0 until sparkCount) {
-                                                        val speed = 0.80f + (i % 4) * 0.16f
-                                                        val rawT = (1f - snowPhase * speed + i * 0.077f)
-                                                        val t = ((rawT % 1f) + 1f) % 1f
-                                                        val baseX = w * (0.07f + (i * 0.074f) % 0.86f)
-                                                        val sway = sin((t * 2f * PI + i * 1.3).toDouble()).toFloat() * (9.dp.toPx() + (i % 3) * 3.5.dp.toPx())
-                                                        val x = (baseX + sway).coerceIn(0f, w)
-                                                        val y = -0.04f * h + t * 1.10f * h
-                                                        val r = (1.4f + (i % 3) * 0.55f).dp.toPx()
-                                                        val fadeEdge = sin(t * PI).toFloat().coerceIn(0f, 1f)
-                                                        val a = (0.35f + 0.45f * fadeEdge).coerceIn(0.25f, 0.80f)
-                                                        val sparkColor = sparkColors[i % sparkColors.size]
-                                                        drawCircle(
-                                                            color = sparkColor.copy(alpha = a * 0.28f),
-                                                            radius = r * 2.8f,
-                                                            center = Offset(x, y)
-                                                        )
-                                                        drawCircle(
-                                                            color = sparkColor.copy(alpha = a),
-                                                            radius = r,
-                                                            center = Offset(x, y)
-                                                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .animateEnterExit(
+                                    enter = fadeIn(animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing)),
+                                    exit = fadeOut(animationSpec = tween(durationMillis = 180, easing = FastOutLinearInEasing))
+                                )
+                                .background(Color.Black.copy(alpha = 0.45f))
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null,
+                                    onClick = dismissAnnouncement
+                                )
+                        ) {
+                            if (holidaySkin != AnnouncementHolidaySkin.DEFAULT) {
+                                Spacer(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .drawWithCache {
+                                            val w = size.width
+                                            val h = size.height
+                                            val snowColor = Color(0xFFF8FAFC)
+                                            val flakeCount = 11
+                                            val sparkColors = listOf(
+                                                Color(0xFFFFE066),
+                                                Color(0xFFFFBF24),
+                                                Color(0xFFFB923C)
+                                            )
+                                            val sparkCount = 13
+                                            onDrawBehind {
+                                                if (w > 0f && h > 0f) {
+                                                    if (holidaySkin == AnnouncementHolidaySkin.CHRISTMAS) {
+                                                        for (i in 0 until flakeCount) {
+                                                            val speed = 0.85f + (i % 4) * 0.18f
+                                                            val t = (snowPhase * speed + i * 0.091f) % 1f
+                                                            val baseX = w * (0.06f + (i * 0.088f) % 0.88f)
+                                                            val sway = sin((t * 2f * PI + i * 1.1).toDouble()).toFloat() * (10.dp.toPx() + (i % 3) * 4.dp.toPx())
+                                                            val x = (baseX + sway).coerceIn(0f, w)
+                                                            val y = -0.05f * h + t * 1.10f * h
+                                                            val r = (1.6f + (i % 4) * 0.55f).dp.toPx()
+                                                            val fadeEdge = sin(t * PI).toFloat().coerceIn(0f, 1f)
+                                                            val baseAlpha = 0.25f + (i % 5) * 0.075f
+                                                            val a = (baseAlpha * (0.45f + 0.55f * fadeEdge)).coerceIn(0.25f, 0.55f)
+                                                            drawCircle(
+                                                                color = snowColor.copy(alpha = a),
+                                                                radius = r,
+                                                                center = Offset(x, y)
+                                                            )
+                                                        }
+                                                    } else if (holidaySkin == AnnouncementHolidaySkin.NEW_YEAR_EVE) {
+                                                        for (i in 0 until sparkCount) {
+                                                            val speed = 0.80f + (i % 4) * 0.16f
+                                                            val rawT = (1f - snowPhase * speed + i * 0.077f)
+                                                            val t = ((rawT % 1f) + 1f) % 1f
+                                                            val baseX = w * (0.07f + (i * 0.074f) % 0.86f)
+                                                            val sway = sin((t * 2f * PI + i * 1.3).toDouble()).toFloat() * (9.dp.toPx() + (i % 3) * 3.5.dp.toPx())
+                                                            val x = (baseX + sway).coerceIn(0f, w)
+                                                            val y = -0.04f * h + t * 1.10f * h
+                                                            val r = (1.4f + (i % 3) * 0.55f).dp.toPx()
+                                                            val fadeEdge = sin(t * PI).toFloat().coerceIn(0f, 1f)
+                                                            val a = (0.35f + 0.45f * fadeEdge).coerceIn(0.25f, 0.80f)
+                                                            val sparkColor = sparkColors[i % sparkColors.size]
+                                                            drawCircle(
+                                                                color = sparkColor.copy(alpha = a * 0.28f),
+                                                                radius = r * 2.8f,
+                                                                center = Offset(x, y)
+                                                            )
+                                                            drawCircle(
+                                                                color = sparkColor.copy(alpha = a),
+                                                                radius = r,
+                                                                center = Offset(x, y)
+                                                            )
+                                                        }
                                                     }
                                                 }
                                             }
                                         }
-                                    }
-                            )
+                                )
+                            }
                         }
 
                         Surface(
@@ -1718,6 +1722,53 @@ fun MainScreen(
                                 .fillMaxWidth()
                                 .padding(horizontal = 24.dp)
                                 .fillMaxHeight(0.66f)
+                                .animateEnterExit(
+                                    enter = fadeIn(animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing)) +
+                                        scaleIn(
+                                            initialScale = 0.94f,
+                                            animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing)
+                                        ),
+                                    exit = fadeOut(animationSpec = tween(durationMillis = 180, easing = FastOutLinearInEasing)) +
+                                        scaleOut(
+                                            targetScale = 0.96f,
+                                            animationSpec = tween(durationMillis = 180, easing = FastOutLinearInEasing)
+                                        )
+                                )
+                                .drawWithCache {
+                                    val baseCorner = 26.dp.toPx()
+                                    val pad1 = 2.dp.toPx()
+                                    val pad2 = 6.dp.toPx()
+                                    val pad3 = 11.dp.toPx()
+                                    val dy1 = 2.dp.toPx()
+                                    val dy2 = 5.dp.toPx()
+                                    val dy3 = 8.dp.toPx()
+                                    val cr1 = CornerRadius(baseCorner + pad1, baseCorner + pad1)
+                                    val cr2 = CornerRadius(baseCorner + pad2, baseCorner + pad2)
+                                    val cr3 = CornerRadius(baseCorner + pad3, baseCorner + pad3)
+                                    val c1 = Color.Black.copy(alpha = if (isDarkTheme) 0.16f else 0.08f)
+                                    val c2 = Color.Black.copy(alpha = if (isDarkTheme) 0.10f else 0.05f)
+                                    val c3 = Color.Black.copy(alpha = if (isDarkTheme) 0.05f else 0.025f)
+                                    onDrawBehind {
+                                        drawRoundRect(
+                                            color = c3,
+                                            topLeft = Offset(-pad3, -pad3 + dy3),
+                                            size = Size(size.width + pad3 * 2f, size.height + pad3 * 2f),
+                                            cornerRadius = cr3
+                                        )
+                                        drawRoundRect(
+                                            color = c2,
+                                            topLeft = Offset(-pad2, -pad2 + dy2),
+                                            size = Size(size.width + pad2 * 2f, size.height + pad2 * 2f),
+                                            cornerRadius = cr2
+                                        )
+                                        drawRoundRect(
+                                            color = c1,
+                                            topLeft = Offset(-pad1, -pad1 + dy1),
+                                            size = Size(size.width + pad1 * 2f, size.height + pad1 * 2f),
+                                            cornerRadius = cr1
+                                        )
+                                    }
+                                }
                                 .clickable(
                                     interactionSource = remember { MutableInteractionSource() },
                                     indication = null,
@@ -1741,7 +1792,7 @@ fun MainScreen(
                                 AnnouncementHolidaySkin.DEFAULT -> null
                             },
                             tonalElevation = 0.dp,
-                            shadowElevation = 16.dp
+                            shadowElevation = 0.dp
                         ) {
                             Box(modifier = Modifier.fillMaxSize()) {
                                 if (holidaySkin == AnnouncementHolidaySkin.CHRISTMAS) {

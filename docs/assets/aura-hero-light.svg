@@ -1,0 +1,256 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-label="Aura v23.0 Liquid Glass Light Hero">
+  <defs>
+    <!-- Background & Ambient Gradients -->
+    <linearGradient id="light-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC" />
+      <stop offset="50%" stop-color="#EFF6FF" />
+      <stop offset="100%" stop-color="#F5F3FF" />
+    </linearGradient>
+
+    <radialGradient id="blob-cyan-l" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.32" />
+      <stop offset="65%" stop-color="#38BDF8" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="blob-mint-l" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.28" />
+      <stop offset="65%" stop-color="#34D399" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="blob-violet-l" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.26" />
+      <stop offset="65%" stop-color="#A855F7" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#A855F7" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Frosted Glass Card Fill & Specular Rim -->
+    <linearGradient id="glass-card-l" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.82" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.62" />
+      <stop offset="100%" stop-color="#F8FAFC" stop-opacity="0.74" />
+    </linearGradient>
+
+    <linearGradient id="glass-rim-l" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+      <stop offset="45%" stop-color="#BAE6FD" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#DDD6FE" stop-opacity="0.7" />
+    </linearGradient>
+
+    <linearGradient id="pill-fill-l" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#F0F9FF" stop-opacity="0.85" />
+    </linearGradient>
+
+    <!-- Aura Signature Blue-Green-Purple Gradient -->
+    <linearGradient id="aura-sig-l" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#0284C7" />
+      <stop offset="35%" stop-color="#0EA5E9" />
+      <stop offset="65%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#8B5CF6" />
+    </linearGradient>
+
+    <linearGradient id="aura-glow-l" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.45" />
+      <stop offset="50%" stop-color="#34D399" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#A855F7" stop-opacity="0.45" />
+    </linearGradient>
+
+    <!-- Soft Shadow & Glow Filters -->
+    <filter id="card-shadow-l" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="16" stdDeviation="24" flood-color="#0F172A" flood-opacity="0.08" />
+    </filter>
+
+    <filter id="sig-blur-l" x="-15%" y="-25%" width="130%" height="150%">
+      <feGaussianBlur stdDeviation="7" />
+    </filter>
+
+    <filter id="particle-glow-l" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <style>
+    .font-ui {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .sig-path {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 1600;
+      stroke-dashoffset: 1600;
+      animation: drawSig 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards, breatheSig 5s ease-in-out 3.2s infinite;
+    }
+
+    .sig-glow {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 1600;
+      stroke-dashoffset: 1600;
+      animation: drawSig 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards, pulseGlow 5s ease-in-out 3.2s infinite;
+    }
+
+    .sig-flourish {
+      fill: none;
+      stroke-linecap: round;
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      animation: drawFlourish 1.6s cubic-bezier(0.22, 1, 0.36, 1) 1.7s forwards;
+    }
+
+    @keyframes drawSig {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes drawFlourish {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes breatheSig {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.86; }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 0.9; }
+    }
+
+    .blob-1 { animation: drift1 14s ease-in-out infinite; }
+    .blob-2 { animation: drift2 18s ease-in-out infinite; }
+    .blob-3 { animation: drift3 16s ease-in-out infinite; }
+
+    @keyframes drift1 {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(28px, -18px) scale(1.06); }
+    }
+    @keyframes drift2 {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(-24px, 20px) scale(0.95); }
+    }
+    @keyframes drift3 {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(18px, 16px) scale(1.05); }
+    }
+
+    .p1 { animation: floatP1 9s ease-in-out infinite; }
+    .p2 { animation: floatP2 11s ease-in-out infinite; }
+    .p3 { animation: floatP3 10s ease-in-out infinite; }
+    .p4 { animation: floatP4 13s ease-in-out infinite; }
+    .p5 { animation: floatP5 8.5s ease-in-out infinite; }
+    .p6 { animation: floatP6 12s ease-in-out infinite; }
+
+    @keyframes floatP1 {
+      0%, 100% { transform: translate(0px, 0px); opacity: 0.65; }
+      50% { transform: translate(22px, -28px); opacity: 0.95; }
+    }
+    @keyframes floatP2 {
+      0%, 100% { transform: translate(0px, 0px); opacity: 0.55; }
+      50% { transform: translate(-26px, 20px); opacity: 0.9; }
+    }
+    @keyframes floatP3 {
+      0%, 100% { transform: translate(0px, 0px); opacity: 0.6; }
+      50% { transform: translate(18px, 24px); opacity: 0.95; }
+    }
+    @keyframes floatP4 {
+      0%, 100% { transform: translate(0px, 0px); opacity: 0.5; }
+      50% { transform: translate(-20px, -22px); opacity: 0.85; }
+    }
+    @keyframes floatP5 {
+      0%, 100% { transform: translate(0px, 0px); opacity: 0.7; }
+      50% { transform: translate(14px, -16px); opacity: 1; }
+    }
+    @keyframes floatP6 {
+      0%, 100% { transform: translate(0px, 0px); opacity: 0.55; }
+      50% { transform: translate(-16px, 14px); opacity: 0.9; }
+    }
+
+    .dot-pulse {
+      animation: dotBeat 2.4s ease-in-out infinite;
+    }
+    @keyframes dotBeat {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.85); }
+    }
+
+    .fade-up {
+      opacity: 0;
+      animation: fadeUp 1s ease-out 0.35s forwards;
+    }
+    .fade-up-delay {
+      opacity: 0;
+      animation: fadeUp 1s ease-out 0.85s forwards;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+
+  <!-- Base Canvas -->
+  <rect width="1200" height="420" rx="28" fill="url(#light-bg)" />
+
+  <!-- Ambient Liquid Blobs -->
+  <circle class="blob-1" cx="240" cy="120" r="210" fill="url(#blob-cyan-l)" />
+  <circle class="blob-2" cx="620" cy="310" r="220" fill="url(#blob-mint-l)" />
+  <circle class="blob-3" cx="960" cy="130" r="210" fill="url(#blob-violet-l)" />
+
+  <!-- Subtle Grid Accent -->
+  <g opacity="0.22" stroke="#CBD5E1" stroke-width="0.75">
+    <line x1="120" y1="0" x2="120" y2="420" />
+    <line x1="1080" y1="0" x2="1080" y2="420" />
+    <line x1="0" y1="84" x2="1200" y2="84" />
+    <line x1="0" y1="336" x2="1200" y2="336" />
+  </g>
+
+  <!-- Main Frosted Liquid Glass Stage -->
+  <g filter="url(#card-shadow-l)">
+    <rect x="64" y="34" width="1072" height="352" rx="28" fill="url(#glass-card-l)" stroke="url(#glass-rim-l)" stroke-width="1.5" />
+    <!-- Top Specular Highlight Line -->
+    <path d="M 104 35.5 L 1096 35.5" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.9" stroke-linecap="round" />
+  </g>
+
+  <!-- Floating Collision Particles -->
+  <g filter="url(#particle-glow-l)">
+    <circle class="p1" cx="176" cy="142" r="9" fill="#38BDF8" fill-opacity="0.45" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1" />
+    <circle class="p2" cx="236" cy="272" r="6" fill="#34D399" fill-opacity="0.55" />
+    <circle class="p3" cx="318" cy="108" r="4.5" fill="#A855F7" fill-opacity="0.5" />
+    <circle class="p4" cx="908" cy="116" r="7.5" fill="#38BDF8" fill-opacity="0.45" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1" />
+    <circle class="p5" cx="1016" cy="248" r="10" fill="#A855F7" fill-opacity="0.38" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="1" />
+    <circle class="p6" cx="956" cy="296" r="5.5" fill="#10B981" fill-opacity="0.55" />
+    <circle class="p1" cx="445" cy="312" r="4" fill="#0EA5E9" fill-opacity="0.45" />
+    <circle class="p3" cx="768" cy="96" r="4.5" fill="#34D399" fill-opacity="0.5" />
+  </g>
+
+  <!-- Aura Cursive Signature (Centered) -->
+  <g transform="translate(325, 114)">
+    <!-- Soft Ambient Glow Underlay -->
+    <path class="sig-glow" filter="url(#sig-blur-l)" stroke="url(#aura-glow-l)" stroke-width="14"
+      d="M 48 148 C 66 96, 108 24, 134 18 C 148 15, 146 66, 134 146
+         M 66 106 C 102 98, 138 92, 166 90
+         M 164 114 C 160 144, 174 154, 198 140 C 216 128, 224 102, 228 90 C 224 120, 222 146, 240 148 C 254 150, 268 134, 278 114
+         M 278 114 C 282 94, 294 84, 308 86 C 320 88, 326 98, 320 112 C 314 126, 316 146, 336 148 C 352 150, 366 134, 376 116
+         M 426 98 C 408 82, 378 90, 372 118 C 366 142, 386 154, 408 140 C 424 128, 430 104, 434 88 C 428 122, 428 148, 450 148 C 474 148, 502 128, 534 110" />
+
+    <!-- Primary Crisp Gradient Signature -->
+    <path class="sig-path" stroke="url(#aura-sig-l)" stroke-width="6.5"
+      d="M 48 148 C 66 96, 108 24, 134 18 C 148 15, 146 66, 134 146
+         M 66 106 C 102 98, 138 92, 166 90
+         M 164 114 C 160 144, 174 154, 198 140 C 216 128, 224 102, 228 90 C 224 120, 222 146, 240 148 C 254 150, 268 134, 278 114
+         M 278 114 C 282 94, 294 84, 308 86 C 320 88, 326 98, 320 112 C 314 126, 316 146, 336 148 C 352 150, 366 134, 376 116
+         M 426 98 C 408 82, 378 90, 372 118 C 366 142, 386 154, 408 140 C 424 128, 430 104, 434 88 C 428 122, 428 148, 450 148 C 474 148, 502 128, 534 110" />
+
+    <!-- Subtle Underline Flourish -->
+    <path class="sig-flourish" stroke="url(#aura-sig-l)" stroke-width="2.2" stroke-opacity="0.55"
+      d="M 110 174 C 220 162, 360 164, 474 154" />
+  </g>
+
+</svg>
